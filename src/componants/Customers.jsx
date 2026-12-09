@@ -2,6 +2,7 @@ import { Box, Card, CardContent, Grid, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import axios from "axios";
+import API from "../API";
 
 const Customers = () => {
   const [allCustomers, setallCustomers] = useState([]);
@@ -9,8 +10,8 @@ const Customers = () => {
   useEffect(() => {
     let fetchCustomers = async () => {
       try {
-        let result = await axios.get(
-          "http://localhost:5000/api/fetchcustomers"
+        let result = await API.get(
+          "/api/fetchcustomers"
         );
         console.log("DATA", result.data);
         setallCustomers(result.data);

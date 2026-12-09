@@ -16,7 +16,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+// import axios from "axios";
+import API from "../API";
 import React, { useEffect, useState } from "react";
 import { useAlert } from "../custom/CustomAlert";
 
@@ -32,7 +33,7 @@ const AllDishes = () => {
   useEffect(() => {
     let fetchDishes = async () => {
       try {
-        let result = await axios.get("http://localhost:5000/api/fetchfood");
+        let result = await API.get("/api/fetchfood");
         console.log("DATA", result.data.data);
         setallDishes(result.data.data);
       } catch (error) {
@@ -65,7 +66,7 @@ const AllDishes = () => {
 
   let updateDishreq = async () => {
     try {
-      let result = await axios.put("http://localhost:5000/api/updatefood", {
+      let result = await API.put("/api/updatefood", {
         price: newPrice,
         foodId: selectedDish._id,
       });
@@ -80,7 +81,7 @@ const AllDishes = () => {
 
   let deleteDishreq = async (dishId) => {
     try {
-      let result = await axios.delete(`http://localhost:5000/api/deletefood`, {
+      let result = await API.delete(`/api/deletefood`, {
         data: { foodId: dishId },
       });
       closeDialog();

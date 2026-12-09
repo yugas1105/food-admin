@@ -10,7 +10,8 @@ import {
   Typography,
   Card,
 } from "@mui/material";
-import axios from "axios";
+// import axios from "axios";
+import API from "../API"
 import { useState } from "react";
 import { useAlert } from "../custom/CustomAlert";
 
@@ -25,8 +26,8 @@ const AddDish = () => {
     console.log("FDATA", reqFormData);
 
     try {
-      let result = await axios.post(
-        "http://localhost:5000/api/createfood",
+      let result = await API.post(
+        "/api/createfood",
         {
           ...reqFormData,
           foodimage: selectedImage,
@@ -39,7 +40,7 @@ const AddDish = () => {
       );
       showAlert("Food Saved Successfully", "success");
     } catch (error) {
-      console.log(error);
+       console.error("API Error:", error.response?.data || error.message);
     }
   };
 

@@ -5,6 +5,7 @@ import {
   useMaterialReactTable,
 } from "material-react-table";
 import React, { useEffect, useState } from "react";
+import API from "../API";
 
 const Reviews = () => {
   const [allReviews, setallReviews] = useState([]);
@@ -14,8 +15,8 @@ const Reviews = () => {
     let fetchReviews = async () => {
       setisLoading(true);
       try {
-        let result = await axios.get(
-          `http://localhost:5000/api/fetchallreviews`,
+        let result = await API.get(
+          `/api/fetchallreviews`,
         );
         let data = result.data;
         setallReviews(data);

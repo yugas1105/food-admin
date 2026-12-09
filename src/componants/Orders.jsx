@@ -13,7 +13,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+// import axios from "axios";
 import {
   MaterialReactTable,
   useMaterialReactTable,
@@ -23,6 +23,7 @@ import { useEffect, useState } from "react";
 import { useAlert } from "../custom/CustomAlert";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import BillPDF from "../template/BillPDF";
+import API from "../API";
 
 //Update Order Status Dialog Admin
 //fetch orders using axios and material-react-table
@@ -38,7 +39,7 @@ const Orders = () => {
     let fetchOrders = async () => {
       setisLoading(true);
       try {
-        let result = await axios.get(`http://localhost:5000/api/fetchorder`);
+        let result = await API.get(`/api/fetchorder`);
         let data = result.data;
         setallOrders(data);
       } catch (error) {
@@ -52,7 +53,7 @@ const Orders = () => {
 
   let updateOrderStatus = async (orderId, status) => {
     try {
-      let result = await axios.put(`http://localhost:5000/api/updateorder`, {
+      let result = await API.put(`/api/updateorder`, {
         orderId,
         status,
       });

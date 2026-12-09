@@ -2,6 +2,7 @@ import { Box, Typography } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import API from "../API";
 
 const ALL_CATEGORIES = ["appetizer", "main-course", "dessert", "beverage"];
 
@@ -13,14 +14,14 @@ const Dashboard = () => {
   useEffect(() => {
     let fetchCounterData = async () => {
       try {
-        let result = await axios.get(`http://localhost:5000/api/fetchcounter`);
+        let result = await API.get(`/api/fetchcounter`);
         setcounterData(result.data.data);
       } catch (error) {
         console.log(error);
       }
       // Get total revenue
-      const revenueRes = await axios.get(
-        "http://localhost:5000/api/fetchrevenue"
+      const revenueRes = await API.get(
+        "/api/fetchrevenue"
       );
       setTotalRevenue(revenueRes.data?.data[0]?.totalRevenue || 0);
     };
@@ -29,8 +30,8 @@ const Dashboard = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const res = await axios.get(
-        `http://localhost:5000/api/fetchcategoryforchart`
+      const res = await API.get(
+        `/api/fetchcategoryforchart`
       );
       // Fill missing categories with zero
       const map = new Map(
