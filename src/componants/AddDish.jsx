@@ -19,30 +19,60 @@ const AddDish = () => {
   const [selectedImage, setselectedImage] = useState(null);
   const { showAlert } = useAlert();
 
-  let submitDishData = async (e) => {
+  // let submitDishData = async (e) => {
+  //   e.preventDefault();
+  //   let formData = new FormData(e.target);
+  //   let reqFormData = Object.fromEntries(formData.entries());
+  //   console.log("FDATA", reqFormData);
+
+  //   try {
+  //     let result = await API.post(
+  //       "/api/createfood",
+  //       {
+  //         ...reqFormData,
+  //         foodimage: selectedImage,
+  //       },
+  //       {
+  //         headers: {
+  //           "Content-Type": "multipart/form-data",
+  //         },
+  //       }
+  //     );
+  //     showAlert("Food Saved Successfully", "success");
+  //   } catch (error) {
+  //      console.error("API Error:", error.response?.data || error.message);
+  //   }
+  // };
+
+
+const submitDishData = async (e) => {
     e.preventDefault();
-    let formData = new FormData(e.target);
-    let reqFormData = Object.fromEntries(formData.entries());
-    console.log("FDATA", reqFormData);
+
+    const formData = new FormData(e.target);
 
     try {
-      let result = await API.post(
-        "/api/createfood",
-        {
-          ...reqFormData,
-          foodimage: selectedImage,
-        },
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      showAlert("Food Saved Successfully", "success");
+        const result = await API.post(
+            "/api/createfood",
+            formData
+        );
+
+        console.log("Food Added:", result.data);
+
+        showAlert("Food Saved Successfully", "success");
+
+        e.target.reset();
+        setselectedImage(null);
+
     } catch (error) {
-       console.error("API Error:", error.response?.data || error.message);
+        console.error(
+            "Food Upload Error:",
+            error.response?.data || error.message
+        );
+
+        showAlert("Failed to save food", "error");
     }
-  };
+};
+
 
   return (
     <>

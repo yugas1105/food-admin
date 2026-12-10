@@ -20,6 +20,7 @@ import {
 import API from "../API";
 import React, { useEffect, useState } from "react";
 import { useAlert } from "../custom/CustomAlert";
+import getImageUrl from "../utils/getImageUrl";
 
 const AllDishes = () => {
   const [allDishes, setallDishes] = useState([]);
@@ -155,7 +156,7 @@ const AllDishes = () => {
                 <Card sx={{ height: "400px"}}>
                   <CardMedia
                     component="img"
-                    image={`http://localhost:5000/${dish.image}`}
+                    image={getImageUrl(dish.image)}
                     alt={dish.foodname}
                     sx={{ height: "200px" }}
                   />
