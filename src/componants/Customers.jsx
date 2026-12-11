@@ -8,19 +8,27 @@ const Customers = () => {
   const [allCustomers, setallCustomers] = useState([]);
 
   useEffect(() => {
-    let fetchCustomers = async () => {
-      try {
-        let result = await API.get(
-          "/api/fetchcustomers"
-        );
-        console.log("DATA", result.data);
-        setallCustomers(result.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchCustomers();
-  }, []);
+  const fetchCustomers = async () => {
+    try {
+      console.log("Fetching customers...");
+
+      const result = await API.get("/api/fetchcustomers");
+
+      console.log("Status:", result.status);
+      console.log("Response:", result.data);
+      console.log("Is Array:", Array.isArray(result.data));
+
+      setallCustomers(result.data);
+
+    } catch (error) {
+      console.error("API ERROR:", error);
+      console.error("Response:", error.response?.data);
+      console.error("Status:", error.response?.status);
+    }
+  };
+
+  fetchCustomers();
+}, []);
 
 console.log(allCustomers);
 
