@@ -7,7 +7,7 @@ import { AlertProvider } from "./custom/CustomAlert.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename="/admin">
       <AlertProvider>
         <App />
       </AlertProvider>
