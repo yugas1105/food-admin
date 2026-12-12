@@ -184,53 +184,14 @@ const AllDishes = () => {
       sx={{
         minHeight: "100vh",
         backgroundColor: "#FFF8F0",
+        mt:6,
         pt: { xs: 4, md: 5 },
         pb: 7,
         px: { xs: 2, sm: 3, md: 5 },
       }}
     >
       <Box sx={{ maxWidth: 1400, mx: "auto" }}>
-        {/* Page Heading */}
-        <Box sx={{ textAlign: "center", mb: 4 }}>
-          <Box
-            sx={{
-              width: 65,
-              height: 65,
-              borderRadius: "50%",
-              backgroundColor: "#FFF0E2",
-              color: "#E85D04",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              mx: "auto",
-              mb: 1.5,
-            }}
-          >
-            <Fastfood sx={{ fontSize: 35 }} />
-          </Box>
-
-          <Typography
-            variant="h4"
-            sx={{
-              color: "#59351F",
-              fontWeight: 800,
-              fontFamily: "Poppins, sans-serif",
-            }}
-          >
-            All Dishes
-          </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#8B6B58",
-              mt: 1,
-            }}
-          >
-            Manage your FoodKart menu, update prices and remove dishes.
-          </Typography>
-        </Box>
-
+       
         {/* Dish Count */}
         <Box
           sx={{

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 
 import {
@@ -43,10 +42,7 @@ const AddDish = () => {
     try {
       setLoading(true);
 
-      const result = await API.post(
-        "/api/createfood",
-        formData
-      );
+      const result = await API.post("/api/createfood", formData);
 
       console.log("Food Added:", result.data);
 
@@ -54,15 +50,13 @@ const AddDish = () => {
 
       e.target.reset();
       setselectedImage(null);
-
     } catch (error) {
       console.error(
         "Food Upload Error:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
 
       showAlert("Failed to save food", "error");
-
     } finally {
       setLoading(false);
     }
@@ -73,6 +67,7 @@ const AddDish = () => {
       sx={{
         minHeight: "100vh",
         backgroundColor: "#FFF8F0",
+        mt:6,
         py: { xs: 4, md: 5 },
         px: { xs: 2, sm: 3 },
       }}
@@ -90,23 +85,6 @@ const AddDish = () => {
             mb: 4,
           }}
         >
-          <Box
-            sx={{
-              width: 65,
-              height: 65,
-              borderRadius: "50%",
-              backgroundColor: "#FFF0E2",
-              color: "#E85D04",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              mx: "auto",
-              mb: 1.5,
-            }}
-          >
-            <Restaurant sx={{ fontSize: 35 }} />
-          </Box>
-
           <Typography
             variant="h4"
             sx={{
@@ -130,375 +108,308 @@ const AddDish = () => {
         </Box>
 
         {/* Add Dish Form Card */}
-        <Card
-          elevation={0}
+        
+<Card
+  elevation={0}
+  sx={{
+    width: "100%",
+    maxWidth: 850,
+    mx: "auto",
+    borderRadius: 3,
+    backgroundColor: "#fff",
+    border: "1px solid #F3E1D1",
+    boxShadow: "0 5px 20px rgba(89, 53, 31, 0.07)",
+  }}
+>
+  <Box
+    component="form"
+    onSubmit={submitDishData}
+    encType="multipart/form-data"
+    sx={{
+      p: { xs: 2, sm: 2.5, md: 3 },
+      display: "flex",
+      flexDirection: "column",
+      gap: 1.8,
+    }}
+  >
+    {/* Heading */}
+    <Box sx={{ mb: 0.5 }}>
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 800, color: "#59351F" }}
+      >
+        Dish Information
+      </Typography>
+      <Typography variant="caption" sx={{ color: "#8B6B58" }}>
+        Enter the details to add a new dish to your menu.
+      </Typography>
+    </Box>
+
+    {/* Name and Price */}
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", sm: "1.5fr 1fr" },
+        gap: 1.5,
+      }}
+    >
+      <TextField
+        fullWidth
+        required
+        size="small"
+        name="foodname"
+        label="Dish Name"
+        placeholder="Enter dish name"
+        sx={inputStyle}
+      />
+
+      <TextField
+        fullWidth
+        required
+        size="small"
+        type="number"
+        name="price"
+        label="Price (₹)"
+        placeholder="Enter price"
+        inputProps={{ min: 0, step: "0.01" }}
+        sx={inputStyle}
+      />
+    </Box>
+
+    {/* Description */}
+    <TextField
+      fullWidth
+      required
+      size="small"
+      multiline
+      rows={2}
+      name="description"
+      label="Description"
+      placeholder="Enter dish description"
+      sx={inputStyle}
+    />
+
+    {/* Category */}
+    <FormControl required>
+      <FormLabel
+        sx={{
+          color: "#59351F",
+          fontWeight: 700,
+          fontSize: 14,
+          mb: 0.5,
+          "&.Mui-focused": { color: "#59351F" },
+        }}
+      >
+        Select Category
+      </FormLabel>
+
+      <RadioGroup
+        row
+        name="category"
+        defaultValue="beverage"
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          columnGap: { xs: 1, sm: 2 },
+          rowGap: 0,
+        }}
+      >
+        {[
+          { label: "Appetizer", value: "appetizer" },
+          { label: "Beverage", value: "beverage" },
+          { label: "Main Course", value: "main-course" },
+          { label: "Dessert", value: "dessert" },
+        ].map((category) => (
+          <FormControlLabel
+            key={category.value}
+            value={category.value}
+            label={category.label}
+            control={
+              <Radio
+                size="small"
+                sx={{
+                  color: "#D9B9A0",
+                  "&.Mui-checked": { color: "#E85D04" },
+                }}
+              />
+            }
+            sx={{
+              mr: 0,
+              "& .MuiFormControlLabel-label": {
+                fontSize: 13,
+                color: "#59351F",
+                fontWeight: 600,
+              },
+            }}
+          />
+        ))}
+      </RadioGroup>
+    </FormControl>
+
+    {/* Image and Preview */}
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+        alignItems: "center",
+        gap: 1.5,
+      }}
+    >
+      <Box>
+        <Typography
           sx={{
-            borderRadius: 4,
-            backgroundColor: "#fff",
-            border: "1px solid #F3E1D1",
-            boxShadow: "0 6px 25px rgba(89, 53, 31, 0.08)",
-            overflow: "hidden",
+            fontSize: 13,
+            fontWeight: 700,
+            color: "#59351F",
+            mb: 0.7,
           }}
         >
-          {/* Card Header */}
+          Dish Image
+        </Typography>
+
+        <Button
+          component="label"
+          variant="outlined"
+          fullWidth
+          startIcon={<CloudUpload />}
+          sx={{
+            height: 42,
+            borderRadius: 2,
+            borderStyle: "dashed",
+            borderColor: "#E8CBB3",
+            color: "#E85D04",
+            backgroundColor: "#FFF8F0",
+            fontSize: 12,
+            fontWeight: 700,
+            textTransform: "none",
+            "&:hover": {
+              backgroundColor: "#FFF0E2",
+              borderColor: "#E85D04",
+            },
+          }}
+        >
+          {selectedImage ? "Change Image" : "Choose Dish Image"}
+
+          <input
+            hidden
+            required={!selectedImage}
+            type="file"
+            accept="image/*"
+            name="foodimage"
+            onChange={(e) =>
+              setselectedImage(e.target.files?.[0] || null)
+            }
+          />
+        </Button>
+      </Box>
+
+      {selectedImage ? (
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.2,
+            p: 1,
+            border: "1px solid #F3E1D1",
+            borderRadius: 2,
+            minWidth: 0,
+          }}
+        >
           <Box
+            component="img"
+            src={URL.createObjectURL(selectedImage)}
+            alt="Dish preview"
             sx={{
-              background:
-                "linear-gradient(135deg, #59351F, #7A321C, #3D2314)",
-              p: { xs: 2.5, sm: 3 },
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
+              width: 48,
+              height: 48,
+              objectFit: "cover",
+              borderRadius: 1.5,
             }}
-          >
-            <Box
+          />
+
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              variant="caption"
               sx={{
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                backgroundColor: "rgba(255,255,255,0.15)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                color: "#59351F",
+                fontWeight: 700,
+                display: "block",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
               }}
             >
-              <Fastfood sx={{ color: "#FFBA08", fontSize: 28 }} />
-            </Box>
-
-            <Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  color: "#fff",
-                  fontWeight: 800,
-                }}
-              >
-                Dish Information
-              </Typography>
-
-              <Typography
-                variant="caption"
-                sx={{ color: "#F5DCCB" }}
-              >
-                Enter the details of your new dish
-              </Typography>
-            </Box>
+              {selectedImage.name}
+            </Typography>
+            <Typography variant="caption" sx={{ color: "#8B6B58" }}>
+              Image selected
+            </Typography>
           </Box>
 
-          {/* Form */}
-          <Box
-            component="form"
-            onSubmit={submitDishData}
-            encType="multipart/form-data"
-            sx={{
-              p: { xs: 2.5, sm: 4 },
-              display: "flex",
-              flexDirection: "column",
-              gap: 2.5,
-            }}
+          <Button
+            size="small"
+            color="error"
+            onClick={() => setselectedImage(null)}
+            sx={{ minWidth: "auto", fontSize: 11 }}
           >
-            {/* Dish Name and Price */}
-            <Box>
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 800,
-                  color: "#59351F",
-                  mb: 1.5,
-                }}
-              >
-                Basic Details
-              </Typography>
+            Remove
+          </Button>
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            minHeight: 55,
+            border: "1px dashed #E8CBB3",
+            borderRadius: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#A18470",
+            gap: 1,
+          }}
+        >
+          <Image fontSize="small" />
+          <Typography variant="caption">
+            Image preview will appear here
+          </Typography>
+        </Box>
+      )}
+    </Box>
 
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr",
-                    sm: "1fr 1fr",
-                  },
-                  gap: 2,
-                }}
-              >
-                <TextField
-                  fullWidth
-                  required
-                  size="medium"
-                  type="text"
-                  name="foodname"
-                  label="Dish Name"
-                  placeholder="Enter dish name"
-                  variant="outlined"
-                  sx={inputStyle}
-                />
-
-                <TextField
-                  fullWidth
-                  required
-                  size="medium"
-                  type="number"
-                  name="price"
-                  label="Price (₹)"
-                  placeholder="Enter price"
-                  variant="outlined"
-                  inputProps={{ min: 0, step: "0.01" }}
-                  sx={inputStyle}
-                />
-              </Box>
-            </Box>
-
-            {/* Description */}
-            <Box>
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 800,
-                  color: "#59351F",
-                  mb: 1.5,
-                }}
-              >
-                Dish Description
-              </Typography>
-
-              <TextField
-                fullWidth
-                required
-                multiline
-                rows={3}
-                name="description"
-                label="Description"
-                placeholder="Describe your delicious dish..."
-                variant="outlined"
-                sx={inputStyle}
-              />
-            </Box>
-
-            <Divider sx={{ borderColor: "#F3E1D1" }} />
-
-            {/* Category Selection */}
-            <FormControl required>
-              <FormLabel
-                sx={{
-                  fontSize: 16,
-                  fontWeight: 800,
-                  color: "#59351F",
-                  mb: 1,
-                  "&.Mui-focused": {
-                    color: "#59351F",
-                  },
-                }}
-              >
-                Select Dish Category
-              </FormLabel>
-
-              <RadioGroup
-                row
-                name="category"
-                defaultValue="beverage"
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr 1fr",
-                    sm: "repeat(4, 1fr)",
-                  },
-                  gap: 1,
-                }}
-              >
-                {[
-                  { label: "Appetizer", value: "appetizer" },
-                  { label: "Beverage", value: "beverage" },
-                  { label: "Main Course", value: "main-course" },
-                  { label: "Dessert", value: "dessert" },
-                ].map((category) => (
-                  <FormControlLabel
-                    key={category.value}
-                    label={category.label}
-                    value={category.value}
-                    control={
-                      <Radio
-                        sx={{
-                          color: "#D9B9A0",
-                          "&.Mui-checked": {
-                            color: "#E85D04",
-                          },
-                        }}
-                      />
-                    }
-                    sx={{
-                      m: 0,
-                      px: 1,
-                      py: 0.5,
-                      border: "1px solid #F3E1D1",
-                      borderRadius: 2,
-                      backgroundColor: "#FFF8F0",
-                      "& .MuiFormControlLabel-label": {
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: "#59351F",
-                      },
-                    }}
-                  />
-                ))}
-              </RadioGroup>
-            </FormControl>
-
-            <Divider sx={{ borderColor: "#F3E1D1" }} />
-
-            {/* Image Upload */}
-            <Box>
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 800,
-                  color: "#59351F",
-                  mb: 1.5,
-                }}
-              >
-                Dish Image
-              </Typography>
-
-              <Button
-                component="label"
-                variant="outlined"
-                startIcon={<CloudUpload />}
-                fullWidth
-                sx={{
-                  minHeight: 65,
-                  borderRadius: 2,
-                  borderStyle: "dashed",
-                  borderWidth: 2,
-                  borderColor: "#E8CBB3",
-                  color: "#E85D04",
-                  backgroundColor: "#FFF8F0",
-                  fontWeight: 700,
-                  textTransform: "none",
-                  "&:hover": {
-                    borderColor: "#E85D04",
-                    backgroundColor: "#FFF0E2",
-                    borderWidth: 2,
-                  },
-                }}
-              >
-                {selectedImage
-                  ? selectedImage.name
-                  : "Click to Upload Dish Image"}
-
-                <input
-                  hidden
-                  type="file"
-                  accept="image/*"
-                  name="foodimage"
-                  onChange={(e) =>
-                    setselectedImage(e.target.files?.[0] || null)
-                  }
-                  required
-                />
-              </Button>
-
-              {/* Selected Image Preview */}
-              {selectedImage && (
-                <Box
-                  sx={{
-                    mt: 2,
-                    p: 1.5,
-                    backgroundColor: "#FFF8F0",
-                    border: "1px solid #F3E1D1",
-                    borderRadius: 2,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 2,
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={URL.createObjectURL(selectedImage)}
-                    alt="Selected dish"
-                    sx={{
-                      width: 75,
-                      height: 75,
-                      borderRadius: 2,
-                      objectFit: "cover",
-                    }}
-                  />
-
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: "#59351F",
-                        fontWeight: 700,
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      {selectedImage.name}
-                    </Typography>
-
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "#8B6B58" }}
-                    >
-                      Image selected successfully
-                    </Typography>
-                  </Box>
-
-                  <Button
-                    size="small"
-                    color="error"
-                    onClick={() => setselectedImage(null)}
-                    sx={{ textTransform: "capitalize" }}
-                  >
-                    Remove
-                  </Button>
-                </Box>
-              )}
-            </Box>
-
-            {/* Submit Button */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 1,
-              }}
-            >
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={loading}
-                startIcon={
-                  loading ? (
-                    <CircularProgress size={18} color="inherit" />
-                  ) : (
-                    <CloudUpload />
-                  )
-                }
-                sx={{
-                  width: { xs: "100%", sm: 220 },
-                  height: 48,
-                  borderRadius: 2.5,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  background:
-                    "linear-gradient(135deg, #E85D04, #D62828)",
-                  color: "#fff",
-                  textTransform: "capitalize",
-                  boxShadow: "0 5px 14px rgba(232, 93, 4, 0.25)",
-                  "&:hover": {
-                    background:
-                      "linear-gradient(135deg, #D62828, #A4161A)",
-                    boxShadow: "0 7px 18px rgba(89, 53, 31, 0.2)",
-                  },
-                  "&.Mui-disabled": {
-                    color: "#fff",
-                    opacity: 0.7,
-                  },
-                }}
-              >
-                {loading ? "Adding Dish..." : "Add Dish"}
-              </Button>
-            </Box>
-          </Box>
-        </Card>
+    {/* Submit */}
+    <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5 }}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading}
+        startIcon={
+          loading ? (
+            <CircularProgress size={17} color="inherit" />
+          ) : (
+            <CloudUpload />
+          )
+        }
+        sx={{
+          minWidth: 160,
+          height: 42,
+          borderRadius: 2,
+          fontWeight: 800,
+          textTransform: "capitalize",
+          background: "linear-gradient(135deg, #E85D04, #D62828)",
+          "&:hover": {
+            background: "linear-gradient(135deg, #D62828, #A4161A)",
+          },
+          "&.Mui-disabled": {
+            color: "#fff",
+            opacity: 0.7,
+          },
+        }}
+      >
+        {loading ? "Adding..." : "Add Dish"}
+      </Button>
+    </Box>
+  </Box>
+</Card>
 
         <Typography
           variant="caption"
