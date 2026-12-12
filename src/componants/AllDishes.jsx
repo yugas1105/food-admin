@@ -1,3 +1,5 @@
+import React, { useEffect, useState } from "react";
+
 import {
   Box,
   Button,
@@ -11,259 +13,713 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Grid,
   Stack,
   TextField,
   Typography,
+  Divider,
+  CircularProgress,
 } from "@mui/material";
-// import axios from "axios";
+
+import {
+  Edit,
+  Delete,
+  Fastfood,
+  Restaurant,
+  CurrencyRupee,
+} from "@mui/icons-material";
+
 import API from "../API";
-import React, { useEffect, useState } from "react";
 import { useAlert } from "../custom/CustomAlert";
 import getImageUrl from "../utils/getImageUrl";
 
 const AllDishes = () => {
   const [allDishes, setallDishes] = useState([]);
-  const { showAlert } = useAlert();
   const [selectedCategory, setselectedCategory] = useState("All");
-  const [filterDishes, setfilterDishes] = useState([]);
   const [isOpenDialog, setisOpenDialog] = useState(false);
   const [selectedDish, setselectedDish] = useState(null);
-  const [newPrice, setnewPrice] = useState(0);
+  const [newPrice, setnewPrice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
 
+  const { showAlert } = useAlert();
+
+  // Fetch all dishes
   useEffect(() => {
-    let fetchDishes = async () => {
+    const fetchDishes = async () => {
       try {
-        let result = await API.get("/api/fetchfood");
-        console.log("DATA", result.data.data);
-        setallDishes(result.data.data);
+        setLoading(true);
+
+        const result = await API.get("/api/fetchfood");
+
+        setallDishes(result.data.data || []);
       } catch (error) {
-        console.log(error);
+        console.error("Error fetching dishes:", error);
+        showAlert("Unable to fetch dishes", "error");
+      } finally {
+        setLoading(false);
       }
     };
+
     fetchDishes();
   }, []);
 
-  useEffect(() => {
-    let filterDish = allDishes.filter(
-      (dish) => dish.category == selectedCategory
-    );
-    setfilterDishes(filterDish);
+  // Filter dishes according to category
+  const filterDishes =
+    selectedCategory === "All"
+      ? allDishes
+      : allDishes.filter(
+          (dish) => dish.category === selectedCategory
+        );
 
-    if (selectedCategory == "All") {
-      setfilterDishes(allDishes);
-    }
-  }, [selectedCategory, allDishes]);
-
-  let openDialog = (Dish) => {
-    setselectedDish(Dish);
+  // Open update dialog
+  const openDialog = (dish) => {
+    setselectedDish(dish);
+    setnewPrice(String(dish.price));
     setisOpenDialog(true);
   };
 
-  let closeDialog = () => {
+  // Close update dialog
+  const closeDialog = () => {
     setselectedDish(null);
+    setnewPrice("");
     setisOpenDialog(false);
   };
 
-  let updateDishreq = async () => {
+  // Update dish price
+  const updateDishreq = async () => {
+    if (!selectedDish || newPrice === "" || Number(newPrice) < 0) {
+      showAlert("Please enter a valid price", "error");
+      return;
+    }
+
     try {
-      let result = await API.put("/api/updatefood", {
-        price: newPrice,
+      setUpdating(true);
+
+      await API.put("/api/updatefood", {
+        price: Number(newPrice),
         foodId: selectedDish._id,
       });
+
+      // Update local dish list
+      setallDishes((previousDishes) =>
+        previousDishes.map((dish) =>
+          dish._id === selectedDish._id
+            ? { ...dish, price: Number(newPrice) }
+            : dish
+        )
+      );
+
       closeDialog();
-      setnewPrice(0);
-      setselectedDish(null);
       showAlert("Dish Updated Successfully", "success");
     } catch (error) {
-      console.log(error);
+      console.error("Error updating dish:", error);
+      showAlert(
+        error.response?.data?.message || "Unable to update dish",
+        "error"
+      );
+    } finally {
+      setUpdating(false);
     }
   };
 
-  let deleteDishreq = async (dishId) => {
+  // Delete dish
+  const deleteDishreq = async (dishId) => {
     try {
-      let result = await API.delete(`/api/deletefood`, {
+      await API.delete("/api/deletefood", {
         data: { foodId: dishId },
       });
-      closeDialog();
-      setnewPrice(0);
-      setselectedDish(null);
-      showAlert("Dish Deleted Successfully", "error");
+
+      // Remove deleted dish from the UI
+      setallDishes((previousDishes) =>
+        previousDishes.filter((dish) => dish._id !== dishId)
+      );
+
+      if (selectedDish?._id === dishId) {
+        closeDialog();
+      }
+
+      showAlert("Dish Deleted Successfully", "success");
     } catch (error) {
-      console.log(error);
+      console.error("Error deleting dish:", error);
+      showAlert(
+        error.response?.data?.message || "Unable to delete dish",
+        "error"
+      );
     }
   };
 
+  // Category chip styling
   const chipStyle = (category) => ({
-    backgroundColor: selectedCategory === category ? "#1CB5E0" : "transparent",
-    color: selectedCategory === category ? "#fff" : "inherit",
-    borderColor: "#1CB5E0",
-    fontSize: "13px",
+    px: 1,
+    py: 2.3,
+    borderRadius: 2.5,
+    fontSize: 13,
+    fontWeight: 700,
+    cursor: "pointer",
+    border: "1px solid",
+    borderColor:
+      selectedCategory === category ? "#E85D04" : "#E8CBB3",
+    color:
+      selectedCategory === category ? "#fff" : "#59351F",
+    backgroundColor:
+      selectedCategory === category ? "#E85D04" : "#fff",
+    transition: "all 0.25s ease",
     "&:hover": {
       backgroundColor:
-        selectedCategory === category ? "#1CB5E0" : "rgba(255,167,38,0.1)",
+        selectedCategory === category ? "#D62828" : "#FFF0E2",
+      borderColor: "#E85D04",
     },
   });
 
-  return (
-    <>
-      <Box sx={{ mt: 10 }}>
-        <Stack sx={{ justifyContent: "center" }} direction="row" spacing={2}>
-          <Chip
-            label="All"
-            onClick={() => setselectedCategory("All")}
-            variant={selectedCategory === "All" ? "filled" : "outlined"}
-            sx={chipStyle("All")}
-          />
-          <Chip
-            label="Appetizer"
-            onClick={() => setselectedCategory("appetizer")}
-            variant={selectedCategory === "appetizer" ? "filled" : "outlined"}
-            sx={chipStyle("appetizer")}
-          />
-          <Chip
-            label="Dessert"
-            onClick={() => setselectedCategory("dessert")}
-            variant={selectedCategory === "dessert" ? "filled" : "outlined"}
-            sx={chipStyle("dessert")}
-          />
-          <Chip
-            label="Beverage"
-            onClick={() => setselectedCategory("beverage")}
-            variant={selectedCategory === "beverage" ? "filled" : "outlined"}
-            sx={chipStyle("beverage")}
-          />
-          <Chip
-            label="Main-course"
-            onClick={() => setselectedCategory("main-course")}
-            variant={selectedCategory === "main-course" ? "filled" : "outlined"}
-            sx={chipStyle("main-course")}
-          />
-        </Stack>
+  const categories = [
+    { label: "All", value: "All" },
+    { label: "Appetizer", value: "appetizer" },
+    { label: "Dessert", value: "dessert" },
+    { label: "Beverage", value: "beverage" },
+    { label: "Main Course", value: "main-course" },
+  ];
 
-        <Grid container sx={{ margin: "14px 20px 15px 20px" }}>
-          {filterDishes.map((dish) => (
-            <Grid
-              item
-              size={{
-                sm: 12,
-                md: 6,
-                lg: 3,
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        backgroundColor: "#FFF8F0",
+        pt: { xs: 4, md: 5 },
+        pb: 7,
+        px: { xs: 2, sm: 3, md: 5 },
+      }}
+    >
+      <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+        {/* Page Heading */}
+        <Box sx={{ textAlign: "center", mb: 4 }}>
+          <Box
+            sx={{
+              width: 65,
+              height: 65,
+              borderRadius: "50%",
+              backgroundColor: "#FFF0E2",
+              color: "#E85D04",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              mx: "auto",
+              mb: 1.5,
+            }}
+          >
+            <Fastfood sx={{ fontSize: 35 }} />
+          </Box>
+
+          <Typography
+            variant="h4"
+            sx={{
+              color: "#59351F",
+              fontWeight: 800,
+              fontFamily: "Poppins, sans-serif",
+            }}
+          >
+            All Dishes
+          </Typography>
+
+          <Typography
+            variant="body2"
+            sx={{
+              color: "#8B6B58",
+              mt: 1,
+            }}
+          >
+            Manage your FoodKart menu, update prices and remove dishes.
+          </Typography>
+        </Box>
+
+        {/* Dish Count */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{
+              color: "#59351F",
+              fontWeight: 800,
+            }}
+          >
+            Available Dishes
+          </Typography>
+
+          <Chip
+            icon={<Restaurant sx={{ color: "#E85D04 !important" }} />}
+            label={`${allDishes.length} Dishes`}
+            sx={{
+              backgroundColor: "#FFF0E2",
+              color: "#E85D04",
+              fontWeight: 700,
+              borderRadius: 2,
+            }}
+          />
+        </Box>
+
+        {/* Category Filters */}
+        <Box
+          sx={{
+            backgroundColor: "#fff",
+            border: "1px solid #F3E1D1",
+            borderRadius: 3,
+            p: { xs: 2, sm: 2.5 },
+            mb: 4,
+            boxShadow: "0 4px 15px rgba(89, 53, 31, 0.05)",
+          }}
+        >
+          <Typography
+            variant="subtitle2"
+            sx={{
+              color: "#59351F",
+              fontWeight: 700,
+              mb: 1.5,
+            }}
+          >
+            Filter By Category
+          </Typography>
+
+          <Stack
+            direction="row"
+            spacing={1.2}
+            useFlexGap
+            flexWrap="wrap"
+          >
+            {categories.map((category) => (
+              <Chip
+                key={category.value}
+                label={category.label}
+                onClick={() =>
+                  setselectedCategory(category.value)
+                }
+                variant={
+                  selectedCategory === category.value
+                    ? "filled"
+                    : "outlined"
+                }
+                sx={chipStyle(category.value)}
+              />
+            ))}
+          </Stack>
+        </Box>
+
+        {/* Loading */}
+        {loading ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              py: 8,
+            }}
+          >
+            <CircularProgress sx={{ color: "#E85D04" }} />
+          </Box>
+        ) : filterDishes.length === 0 ? (
+          /* Empty State */
+          <Box
+            sx={{
+              backgroundColor: "#fff",
+              border: "1px solid #F3E1D1",
+              borderRadius: 4,
+              textAlign: "center",
+              py: 7,
+              px: 2,
+            }}
+          >
+            <Fastfood
+              sx={{
+                fontSize: 55,
+                color: "#E8CBB3",
+                mb: 1,
               }}
-              key={dish._id}
+            />
+
+            <Typography
+              variant="h6"
+              sx={{
+                color: "#59351F",
+                fontWeight: 800,
+              }}
             >
-              <Box sx={{ padding: "3px", mb: 8, mt:4 }}>
-                <Card sx={{ height: "400px"}}>
+              No Dishes Found
+            </Typography>
+
+            <Typography
+              variant="body2"
+              sx={{ color: "#8B6B58", mt: 1 }}
+            >
+              There are no dishes available in this category.
+            </Typography>
+          </Box>
+        ) : (
+          /* Dish Cards */
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, 1fr)",
+                md: "repeat(3, 1fr)",
+                lg: "repeat(4, 1fr)",
+              },
+              gap: 3,
+            }}
+          >
+            {filterDishes.map((dish) => (
+              <Card
+                key={dish._id}
+                elevation={0}
+                sx={{
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  borderRadius: 3,
+                  overflow: "hidden",
+                  backgroundColor: "#fff",
+                  border: "1px solid #F3E1D1",
+                  boxShadow: "0 5px 18px rgba(89, 53, 31, 0.07)",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-6px)",
+                    boxShadow:
+                      "0 12px 28px rgba(89, 53, 31, 0.14)",
+                  },
+                }}
+              >
+                {/* Dish Image */}
+                <Box
+                  sx={{
+                    position: "relative",
+                    overflow: "hidden",
+                  }}
+                >
                   <CardMedia
                     component="img"
                     image={getImageUrl(dish.image)}
                     alt={dish.foodname}
-                    sx={{ height: "200px" }}
+                    sx={{
+                      height: 205,
+                      width: "100%",
+                      objectFit: "cover",
+                      transition: "transform 0.4s ease",
+                      "&:hover": {
+                        transform: "scale(1.06)",
+                      },
+                    }}
                   />
-                  <CardContent>
-                    <Typography variant="h6" component="div" gutterBottom>
-                      {dish.foodname}
-                    </Typography>
-                    <Typography variant="subtitle2">₹{dish.price}</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {dish.category}
-                    </Typography>
-                  </CardContent>
-                  <CardActions>
-                    <Box
+
+                  <Chip
+                    label={dish.category}
+                    size="small"
+                    sx={{
+                      position: "absolute",
+                      top: 12,
+                      left: 12,
+                      backgroundColor: "#FFF0E2",
+                      color: "#E85D04",
+                      fontWeight: 800,
+                      textTransform: "capitalize",
+                      borderRadius: 1.5,
+                    }}
+                  />
+                </Box>
+
+                {/* Dish Information */}
+                <CardContent
+                  sx={{
+                    p: 2.2,
+                    flexGrow: 1,
+                  }}
+                >
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      color: "#59351F",
+                      fontWeight: 800,
+                      fontSize: 18,
+                      mb: 1,
+                    }}
+                  >
+                    {dish.foodname}
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "#8B6B58",
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                      minHeight: 40,
+                      mb: 2,
+                    }}
+                  >
+                    {dish.description || "Delicious food made with fresh ingredients."}
+                  </Typography>
+
+                  <Divider sx={{ borderColor: "#F3E1D1", mb: 1.5 }} />
+
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={0.5}
+                  >
+                    <CurrencyRupee
                       sx={{
-                        width: "100%",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        padding: "0px 10px 5px 10px",
+                        color: "#E85D04",
+                        fontSize: 21,
+                      }}
+                    />
+
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        color: "#E85D04",
+                        fontWeight: 800,
                       }}
                     >
-                      <Button
-                        size="small"
-                        variant="contained"
-                        color="info"
-                        onClick={() => openDialog(dish)}
-                        sx={{
-                          height: "35px",
-                          width: "150px",
-                          fontSize: "13px",
-                          background:
-                            "linear-gradient(to right, #1CB5E0, #000851)",
-                          color: "#fff",
-                          textTransform: "capitalize",
-                          "&:hover": {
-                            background:
-                              "linear-gradient(to right, #1a91da, #000544)",
-                            boxShadow: "rgba(0, 0, 0, 0.35) 0px 5px 15px",
-                          },
-                        }}
-                      >
-                        Update
-                      </Button>
-                      <Button
-                        size="100px"
-                        variant="contained"
-                        color="error"
-                        onClick={() => deleteDishreq(dish._id)}
-                        sx={{
-                          height: "35px",
-                          width: "100px",
-                          fontSize: "12px",
-                          backgroundColor: "brownred",
-                          "&:hover": { backgroundColor: "darkred" },
-                        }}
-                      >
-                        DELETE
-                      </Button>
-                    </Box>
-                  </CardActions>
-                </Card>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
+                      {dish.price}
+                    </Typography>
+                  </Stack>
+                </CardContent>
+
+                {/* Card Actions */}
+                <CardActions
+                  sx={{
+                    px: 2,
+                    pb: 2,
+                    pt: 0,
+                    gap: 1,
+                  }}
+                >
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    startIcon={<Edit />}
+                    onClick={() => openDialog(dish)}
+                    sx={{
+                      py: 1,
+                      borderRadius: 2,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      textTransform: "capitalize",
+                      background:
+                        "linear-gradient(135deg, #E85D04, #D62828)",
+                      boxShadow: "none",
+                      "&:hover": {
+                        background:
+                          "linear-gradient(135deg, #D62828, #A4161A)",
+                      },
+                    }}
+                  >
+                    Update
+                  </Button>
+
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="error"
+                    startIcon={<Delete />}
+                    onClick={() => deleteDishreq(dish._id)}
+                    sx={{
+                      py: 1,
+                      borderRadius: 2,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      textTransform: "capitalize",
+                      borderColor: "#D62828",
+                      color: "#D62828",
+                      "&:hover": {
+                        backgroundColor: "#FFF0E2",
+                        borderColor: "#A4161A",
+                      },
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </CardActions>
+              </Card>
+            ))}
+          </Box>
+        )}
       </Box>
 
-      <Dialog open={isOpenDialog} onClose={closeDialog}>
-        <DialogTitle>Update Food Details</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{selectedDish?.foodname}</DialogContentText>
+      {/* Update Dish Dialog */}
+      <Dialog
+        open={isOpenDialog}
+        onClose={closeDialog}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            p: 1,
+            backgroundColor: "#fff",
+            border: "1px solid #F3E1D1",
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            color: "#59351F",
+            fontWeight: 800,
+            fontFamily: "Poppins, sans-serif",
+            pb: 1,
+          }}
+        >
+          Update Food Details
+        </DialogTitle>
 
-          <DialogContentText>{selectedDish?.description}</DialogContentText>
+        <Divider sx={{ borderColor: "#F3E1D1" }} />
 
-          <DialogContentText>{selectedDish?.price}</DialogContentText>
+        <DialogContent sx={{ pt: 2.5 }}>
+          <Box
+            sx={{
+              backgroundColor: "#FFF8F0",
+              p: 2,
+              borderRadius: 2,
+              mb: 3,
+            }}
+          >
+            <Typography
+              variant="h6"
+              sx={{
+                color: "#59351F",
+                fontWeight: 800,
+              }}
+            >
+              {selectedDish?.foodname}
+            </Typography>
 
-          <DialogContentText sx={{ mb: 1 }}>
-            {selectedDish?.category}
-          </DialogContentText>
+            <DialogContentText
+              sx={{
+                color: "#8B6B58",
+                mt: 0.5,
+                fontSize: 14,
+              }}
+            >
+              {selectedDish?.description}
+            </DialogContentText>
+
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              mt={2}
+            >
+              <Typography
+                variant="body2"
+                sx={{ color: "#8B6B58" }}
+              >
+                Current Price
+              </Typography>
+
+              <Typography
+                variant="h6"
+                sx={{
+                  color: "#E85D04",
+                  fontWeight: 800,
+                }}
+              >
+                ₹{selectedDish?.price}
+              </Typography>
+            </Stack>
+
+            <Chip
+              size="small"
+              label={selectedDish?.category}
+              sx={{
+                mt: 1.5,
+                backgroundColor: "#FFF0E2",
+                color: "#E85D04",
+                fontWeight: 700,
+                textTransform: "capitalize",
+              }}
+            />
+          </Box>
+
+          <Typography
+            variant="subtitle2"
+            sx={{
+              color: "#59351F",
+              fontWeight: 700,
+              mb: 1,
+            }}
+          >
+            Enter New Price
+          </Typography>
 
           <TextField
             type="number"
             name="price"
-            label="Enter New Price"
+            placeholder="Enter new price"
             variant="outlined"
+            fullWidth
+            size="small"
             value={newPrice}
             onChange={(e) => setnewPrice(e.target.value)}
+            inputProps={{ min: 0, step: "0.01" }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+                "&.Mui-focused fieldset": {
+                  borderColor: "#E85D04",
+                },
+              },
+            }}
           />
         </DialogContent>
-        <DialogActions>
+
+        <DialogActions sx={{ px: 2.5, pb: 2.5, gap: 1 }}>
           <Button
-            variant="contained"
-            color="success"
-            onClick={() => updateDishreq()}
-          >
-            Update
-          </Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={() => closeDialog()}
+            variant="outlined"
+            onClick={closeDialog}
+            sx={{
+              px: 3,
+              borderRadius: 2,
+              color: "#8B6B58",
+              borderColor: "#E8CBB3",
+              fontWeight: 700,
+              textTransform: "capitalize",
+            }}
           >
             Close
           </Button>
+
+          <Button
+            variant="contained"
+            onClick={updateDishreq}
+            disabled={
+              updating ||
+              newPrice === "" ||
+              Number(newPrice) < 0
+            }
+            sx={{
+              px: 3,
+              borderRadius: 2,
+              fontWeight: 700,
+              textTransform: "capitalize",
+              background:
+                "linear-gradient(135deg, #E85D04, #D62828)",
+              "&:hover": {
+                background:
+                  "linear-gradient(135deg, #D62828, #A4161A)",
+              },
+            }}
+          >
+            {updating ? "Updating..." : "Update Price"}
+          </Button>
         </DialogActions>
       </Dialog>
-    </>
+    </Box>
   );
 };
 
