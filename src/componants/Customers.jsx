@@ -219,7 +219,7 @@ const Customers = () => {
       sx={{
         minHeight: "calc(100vh - 68px)",
         backgroundColor: "#FFF8F0",
-        pt: { xs: 3, sm: 4 },
+        pt: { xs: 3, sm: 10 },
         pb: 4,
         px: { xs: 2, sm: 3, md: 4 },
       }}

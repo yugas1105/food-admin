@@ -26,7 +26,6 @@ import {
   LocalDining,
   Insights,
   Category,
-  ReceiptLong,
 } from "@mui/icons-material";
 
 import API from "../API";
@@ -63,10 +62,11 @@ const Dashboard = () => {
         setcounterData(counterRes.data?.data || {});
 
         setTotalRevenue(
-          revenueRes.data?.data?.[0]?.totalRevenue || 0
+          Number(
+            revenueRes.data?.data?.[0]?.totalRevenue || 0
+          )
         );
 
-        // Fill missing categories with zero
         const categoryMap = new Map(
           (categoryRes.data || []).map((item) => [
             item.category,
@@ -92,12 +92,19 @@ const Dashboard = () => {
   }, []);
 
   // Dashboard Calculations
-  const totalCustomers = Number(counterData.customerCounter) || 0;
-  const totalDishes = Number(counterData.foodCounter) || 0;
-  const totalOrders = Number(counterData.orderCounter) || 0;
+  const totalCustomers =
+    Number(counterData.customerCounter) || 0;
+
+  const totalDishes =
+    Number(counterData.foodCounter) || 0;
+
+  const totalOrders =
+    Number(counterData.orderCounter) || 0;
 
   const averageOrderValue =
-    totalOrders > 0 ? totalRevenue / totalOrders : 0;
+    totalOrders > 0
+      ? totalRevenue / totalOrders
+      : 0;
 
   const totalCategoryAmount = chartData.reduce(
     (total, item) => total + item.totalAmount,
@@ -121,13 +128,16 @@ const Dashboard = () => {
       )
       .join(" ");
 
+  const formatCurrency = (value) =>
+    `₹${Number(value || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    })}`;
+
   // Summary Cards
   const summaryCards = [
     {
       title: "Total Revenue",
-      value: `₹${Number(totalRevenue).toLocaleString("en-IN", {
-        maximumFractionDigits: 2,
-      })}`,
+      value: formatCurrency(totalRevenue),
       subtitle: "Total revenue recorded",
       icon: <CurrencyRupee />,
       color: "#E85D04",
@@ -164,7 +174,8 @@ const Dashboard = () => {
     return (
       <Box
         sx={{
-          minHeight: "calc(100vh - 68px)",
+          width: "100%",
+          minHeight: "calc(100vh - 64px)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -174,7 +185,13 @@ const Dashboard = () => {
       >
         <CircularProgress sx={{ color: "#E85D04" }} />
 
-        <Typography sx={{ mt: 2, color: "#8B6B58" }}>
+        <Typography
+          sx={{
+            mt: 2,
+            color: "#8B6B58",
+            fontWeight: 600,
+          }}
+        >
           Loading Dashboard...
         </Typography>
       </Box>
@@ -184,19 +201,36 @@ const Dashboard = () => {
   return (
     <Box
       sx={{
-        minHeight: "calc(100vh - 68px)",
+        width: "100%",
+        minHeight: "calc(100vh - 64px)",
+        boxSizing: "border-box",
         backgroundColor: "#FFF8F0",
-        px: { xs: 2, sm: 3, md: 4 },
-        py: { xs: 3, sm: 4 },
+        px: {
+          xs: 2,
+          sm: 2.5,
+          md: 3,
+          lg: 4,
+        },
+        py: {
+          xs: 2,
+          sm: 2.5,
+          md: 3,
+        },
       }}
     >
-      <Box sx={{ maxWidth: 1500, mx: "auto" }}>
+      <Box
+        sx={{
+          width: "100%",
+          maxWidth: "none",
+          mx: "auto",
+        }}
+      >
         {/* Dashboard Header */}
         <Box
           sx={{
             display: "flex",
+            alignItems: "center",
             justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
             flexWrap: "wrap",
             gap: 2,
             mb: 3,
@@ -206,9 +240,13 @@ const Dashboard = () => {
             <Typography
               variant="h4"
               sx={{
-                fontWeight: 900,
                 color: "#59351F",
-                fontSize: { xs: 25, sm: 32 },
+                fontWeight: 900,
+                fontSize: {
+                  xs: 24,
+                  sm: 29,
+                  md: 32,
+                },
               }}
             >
               Dashboard Overview
@@ -229,25 +267,29 @@ const Dashboard = () => {
           <Chip
             icon={
               <Restaurant
-                sx={{ color: "#E85D04 !important" }}
+                sx={{
+                  color: "#E85D04 !important",
+                }}
               />
             }
             label="FoodKart Admin"
             sx={{
+              height: 40,
+              px: 1,
+              borderRadius: 2,
               backgroundColor: "#FFF0E2",
               color: "#59351F",
               fontWeight: 800,
-              borderRadius: 2,
-              px: 1,
-              height: 38,
+              border: "1px solid #F3E1D1",
             }}
           />
         </Box>
 
+        {/* Error Message */}
         {error && (
           <Box
             sx={{
-              mb: 3,
+              mb: 2.5,
               p: 2,
               borderRadius: 2,
               backgroundColor: "#FCE9E6",
@@ -255,16 +297,26 @@ const Dashboard = () => {
             }}
           >
             <Typography
-              sx={{ color: "#A4161A", fontWeight: 600 }}
+              sx={{
+                color: "#A4161A",
+                fontWeight: 600,
+              }}
             >
               Some dashboard information could not be loaded.
-              Please refresh the page or check your API connection.
+              Please check your API connection and refresh.
             </Typography>
           </Box>
         )}
 
         {/* Summary Cards */}
-        <Grid container spacing={2.5}>
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            width: "100%",
+            m: 0,
+          }}
+        >
           {summaryCards.map((card) => (
             <Grid
               item
@@ -272,11 +324,15 @@ const Dashboard = () => {
               sm={6}
               lg={3}
               key={card.title}
+              sx={{
+                display: "flex",
+              }}
             >
               <Card
                 elevation={0}
                 sx={{
-                  height: "100%",
+                  width: "100%",
+                  minWidth: 0,
                   borderRadius: 3,
                   backgroundColor: "#fff",
                   border: "1px solid #F3E1D1",
@@ -284,19 +340,27 @@ const Dashboard = () => {
                     "0 5px 20px rgba(89,53,31,0.06)",
                   transition: "all 0.25s ease",
                   "&:hover": {
-                    transform: "translateY(-5px)",
+                    transform: "translateY(-4px)",
                     boxShadow:
                       "0 9px 25px rgba(89,53,31,0.12)",
                   },
                 }}
               >
-                <CardContent sx={{ p: 2.5 }}>
+                <CardContent
+                  sx={{
+                    p: 2.5,
+                    "&:last-child": {
+                      pb: 2.5,
+                    },
+                  }}
+                >
                   <Stack
                     direction="row"
                     alignItems="center"
                     justifyContent="space-between"
+                    spacing={1}
                   >
-                    <Box>
+                    <Box sx={{ minWidth: 0 }}>
                       <Typography
                         variant="body2"
                         sx={{
@@ -314,8 +378,9 @@ const Dashboard = () => {
                           fontWeight: 900,
                           color: "#59351F",
                           fontSize: {
-                            xs: 25,
-                            sm: 29,
+                            xs: 24,
+                            sm: 27,
+                            md: 29,
                           },
                           overflowWrap: "anywhere",
                         }}
@@ -337,9 +402,9 @@ const Dashboard = () => {
 
                     <Box
                       sx={{
-                        width: 55,
-                        height: 55,
-                        minWidth: 55,
+                        width: 52,
+                        height: 52,
+                        minWidth: 52,
                         borderRadius: 2.5,
                         backgroundColor: card.background,
                         color: card.color,
@@ -349,7 +414,7 @@ const Dashboard = () => {
                       }}
                     >
                       {React.cloneElement(card.icon, {
-                        sx: { fontSize: 29 },
+                        sx: { fontSize: 28 },
                       })}
                     </Box>
                   </Stack>
@@ -360,13 +425,32 @@ const Dashboard = () => {
         </Grid>
 
         {/* Analytics Section */}
-        <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            width: "100%",
+            m: 0,
+            mt: 1,
+            alignItems: "stretch",
+          }}
+        >
           {/* Category Chart */}
-          <Grid item xs={12} lg={8}>
+          <Grid
+            item
+            xs={12}
+            lg={8}
+            sx={{
+              display: "flex",
+              minWidth: 0,
+            }}
+          >
             <Card
               elevation={0}
               sx={{
-                height: "100%",
+                width: "100%",
+                minWidth: 0,
+                minHeight: 390,
                 borderRadius: 3,
                 backgroundColor: "#fff",
                 border: "1px solid #F3E1D1",
@@ -374,7 +458,14 @@ const Dashboard = () => {
                   "0 5px 20px rgba(89,53,31,0.05)",
               }}
             >
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <CardContent
+                sx={{
+                  p: { xs: 2, sm: 3 },
+                  "&:last-child": {
+                    pb: 3,
+                  },
+                }}
+              >
                 <Stack
                   direction="row"
                   alignItems="center"
@@ -385,6 +476,7 @@ const Dashboard = () => {
                     sx={{
                       width: 42,
                       height: 42,
+                      minWidth: 42,
                       borderRadius: 2,
                       backgroundColor: "#FFF0E2",
                       color: "#E85D04",
@@ -419,8 +511,8 @@ const Dashboard = () => {
                 <Box
                   sx={{
                     width: "100%",
+                    minWidth: 0,
                     mt: 2,
-                    overflow: "hidden",
                   }}
                 >
                   <BarChart
@@ -455,17 +547,21 @@ const Dashboard = () => {
                         label: "Category Amount",
                         color: "#E85D04",
                         valueFormatter: (value) =>
-                          `₹${Number(value || 0).toLocaleString("en-IN")}`,
+                          `₹${Number(value || 0).toLocaleString(
+                            "en-IN"
+                          )}`,
                       },
                     ]}
-                    height={310}
+                    height={320}
                     margin={{
                       left: 65,
                       right: 20,
                       top: 25,
                       bottom: 55,
                     }}
-                    grid={{ horizontal: true }}
+                    grid={{
+                      horizontal: true,
+                    }}
                     borderRadius={8}
                     slotProps={{
                       legend: {
@@ -489,11 +585,20 @@ const Dashboard = () => {
           </Grid>
 
           {/* Business Insights */}
-          <Grid item xs={12} lg={4}>
+          <Grid
+            item
+            xs={12}
+            lg={4}
+            sx={{
+              display: "flex",
+              minWidth: 0,
+            }}
+          >
             <Card
               elevation={0}
               sx={{
-                height: "100%",
+                width: "100%",
+                minHeight: 390,
                 borderRadius: 3,
                 backgroundColor: "#fff",
                 border: "1px solid #F3E1D1",
@@ -501,7 +606,11 @@ const Dashboard = () => {
                   "0 5px 20px rgba(89,53,31,0.05)",
               }}
             >
-              <CardContent sx={{ p: 3 }}>
+              <CardContent
+                sx={{
+                  p: { xs: 2, sm: 3 },
+                }}
+              >
                 <Stack
                   direction="row"
                   alignItems="center"
@@ -512,6 +621,7 @@ const Dashboard = () => {
                     sx={{
                       width: 42,
                       height: 42,
+                      minWidth: 42,
                       borderRadius: 2,
                       backgroundColor: "#FFF0E2",
                       color: "#E85D04",
@@ -550,6 +660,7 @@ const Dashboard = () => {
                     borderRadius: 2.5,
                     backgroundColor: "#FFF8F0",
                     mb: 2,
+                    border: "1px solid #F3E1D1",
                   }}
                 >
                   <Typography
@@ -570,11 +681,7 @@ const Dashboard = () => {
                       mt: 0.5,
                     }}
                   >
-                    ₹
-                    {averageOrderValue.toLocaleString(
-                      "en-IN",
-                      { maximumFractionDigits: 2 }
-                    )}
+                    {formatCurrency(averageOrderValue)}
                   </Typography>
                 </Box>
 
@@ -585,6 +692,7 @@ const Dashboard = () => {
                     borderRadius: 2.5,
                     backgroundColor: "#FFF8F0",
                     mb: 2,
+                    border: "1px solid #F3E1D1",
                   }}
                 >
                   <Typography
@@ -618,9 +726,8 @@ const Dashboard = () => {
                       mt: 0.5,
                     }}
                   >
-                    ₹
-                    {highestCategory.totalAmount.toLocaleString(
-                      "en-IN"
+                    {formatCurrency(
+                      highestCategory.totalAmount
                     )}
                   </Typography>
                 </Box>
@@ -631,6 +738,7 @@ const Dashboard = () => {
                     p: 2,
                     borderRadius: 2.5,
                     backgroundColor: "#FFF8F0",
+                    border: "1px solid #F3E1D1",
                   }}
                 >
                   <Typography
@@ -651,10 +759,7 @@ const Dashboard = () => {
                       mt: 0.5,
                     }}
                   >
-                    ₹
-                    {totalCategoryAmount.toLocaleString(
-                      "en-IN"
-                    )}
+                    {formatCurrency(totalCategoryAmount)}
                   </Typography>
                 </Box>
               </CardContent>
@@ -666,7 +771,8 @@ const Dashboard = () => {
         <Card
           elevation={0}
           sx={{
-            mt: 2.5,
+            mt: 2,
+            width: "100%",
             borderRadius: 3,
             backgroundColor: "#fff",
             border: "1px solid #F3E1D1",
@@ -674,7 +780,14 @@ const Dashboard = () => {
               "0 5px 20px rgba(89,53,31,0.05)",
           }}
         >
-          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <CardContent
+            sx={{
+              p: { xs: 2, sm: 3 },
+              "&:last-child": {
+                pb: 3,
+              },
+            }}
+          >
             <Stack
               direction="row"
               alignItems="center"
@@ -685,6 +798,7 @@ const Dashboard = () => {
                 sx={{
                   width: 42,
                   height: 42,
+                  minWidth: 42,
                   borderRadius: 2,
                   backgroundColor: "#FFF0E2",
                   color: "#E85D04",
@@ -716,11 +830,13 @@ const Dashboard = () => {
               </Box>
             </Stack>
 
-            <Grid container spacing={2.5}>
+            <Grid container spacing={2}>
               {chartData.map((item) => {
                 const percentage =
                   totalCategoryAmount > 0
-                    ? (item.totalAmount / totalCategoryAmount) * 100
+                    ? (item.totalAmount /
+                        totalCategoryAmount) *
+                      100
                     : 0;
 
                 return (
@@ -733,10 +849,17 @@ const Dashboard = () => {
                   >
                     <Box
                       sx={{
+                        height: "100%",
+                        boxSizing: "border-box",
                         p: 2,
                         borderRadius: 2.5,
                         border: "1px solid #F3E1D1",
                         backgroundColor: "#FFF8F0",
+                        transition: "all 0.2s ease",
+                        "&:hover": {
+                          borderColor: "#E85D04",
+                          transform: "translateY(-3px)",
+                        },
                       }}
                     >
                       <Stack
@@ -771,10 +894,7 @@ const Dashboard = () => {
                           mb: 1,
                         }}
                       >
-                        ₹
-                        {item.totalAmount.toLocaleString(
-                          "en-IN"
-                        )}
+                        {formatCurrency(item.totalAmount)}
                       </Typography>
 
                       <LinearProgress
@@ -802,7 +922,7 @@ const Dashboard = () => {
                           mt: 1,
                         }}
                       >
-                        {percentage.toFixed(1)}% of category amount
+                        {percentage.toFixed(1)}% of total
                       </Typography>
                     </Box>
                   </Grid>
@@ -812,11 +932,15 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Bottom Summary */}
+        {/* Bottom Business Summary */}
         <Box
           sx={{
-            mt: 2.5,
-            p: { xs: 2, sm: 2.5 },
+            mt: 2,
+            p: {
+              xs: 2,
+              sm: 2.5,
+              md: 3,
+            },
             borderRadius: 3,
             background:
               "linear-gradient(135deg, #59351F, #7A321C, #3D2314)",
@@ -855,65 +979,52 @@ const Dashboard = () => {
             flexWrap="wrap"
             useFlexGap
           >
-            <Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "#FFD6B5" }}
-              >
-                Customers
-              </Typography>
+            {[
+              {
+                label: "Customers",
+                value: totalCustomers,
+              },
+              {
+                label: "Dishes",
+                value: totalDishes,
+              },
+              {
+                label: "Orders",
+                value: totalOrders,
+              },
+            ].map((item, index) => (
+              <React.Fragment key={item.label}>
+                {index !== 0 && (
+                  <Divider
+                    orientation="vertical"
+                    flexItem
+                    sx={{
+                      borderColor:
+                        "rgba(255,255,255,0.2)",
+                    }}
+                  />
+                )}
 
-              <Typography
-                variant="h6"
-                sx={{ color: "#fff", fontWeight: 800 }}
-              >
-                {totalCustomers}
-              </Typography>
-            </Box>
+                <Box>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: "#FFD6B5" }}
+                  >
+                    {item.label}
+                  </Typography>
 
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{ borderColor: "rgba(255,255,255,0.2)" }}
-            />
-
-            <Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "#FFD6B5" }}
-              >
-                Dishes
-              </Typography>
-
-              <Typography
-                variant="h6"
-                sx={{ color: "#fff", fontWeight: 800 }}
-              >
-                {totalDishes}
-              </Typography>
-            </Box>
-
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{ borderColor: "rgba(255,255,255,0.2)" }}
-            />
-
-            <Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "#FFD6B5" }}
-              >
-                Orders
-              </Typography>
-
-              <Typography
-                variant="h6"
-                sx={{ color: "#fff", fontWeight: 800 }}
-              >
-                {totalOrders}
-              </Typography>
-            </Box>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      color: "#fff",
+                      fontWeight: 800,
+                    }}
+                  >
+                    {item.value}
+                  </Typography>
+                </Box>
+              </React.Fragment>
+            ))}
           </Stack>
         </Box>
       </Box>
